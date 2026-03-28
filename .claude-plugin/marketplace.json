@@ -1,0 +1,22 @@
+{
+  "name": "katalon-agent-skills",
+  "owner": {
+    "name": "Katalon",
+    "email": "skills@katalon.com"
+  },
+  "metadata": {
+    "description": "Katalon agent skills for test automation",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "katalon-studio",
+      "description": "Test automation development in Katalon Studio: creating test cases, test objects, custom keywords, test suites, and more",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/katalon-studio"
+      ]
+    }
+  ]
+}
