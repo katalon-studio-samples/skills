@@ -1,0 +1,24 @@
+.claude-plugin/marketplace.json
+  801e302ad1a19721 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.20",
+  "base_commit_sha": "ae59fd0221dd8578b3a6a80b0b936da1b1b349d7",
+  "prompts": {
+    "801e302ad1a19721": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d6836370-4bce-4ffd-9346-5d7e72e7b4d5",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Coty Rosenblath <coty@katalon.com>",
+      "messages": [],
+      "total_additions": 22,
+      "total_deletions": 0,
+      "accepted_lines": 22,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/aa728cc7ddabc65d9118c0a98ac6493a5db3307e761f64345a4cbc81789ac278"
+    }
+  }
+}
