@@ -1,16 +1,16 @@
 # Katalon Agent Skills
 
-Skills are folders of instructions, scripts, and resources that Claude loads dynamically to improve performance on specialized tasks. Skills teach Claude how to complete specific tasks in a repeatable way — like generating Katalon Studio test cases, configuring test suites, building API tests, or automating common workflows across Katalon products.
+[Agent skills](https://agentskills.io) are folders of instructions, scripts, and resources that coding agents load dynamically to improve performance on specialized tasks. Skills teach agents how to complete specific tasks in a repeatable way — like generating Katalon Studio test cases, configuring test suites, building API tests, or automating common workflows across Katalon products.
+
+Skills follow an [open specification](https://agentskills.io/specification) supported by many coding agents including [Claude Code](https://claude.com/claude-code), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli), and [OpenCode](https://opencode.ai).
 
 For more information on skills, check out:
-- [What are skills?](https://support.claude.com/en/articles/12512176-what-are-skills)
-- [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude)
-- [How to create custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills)
 - [Agent Skills specification](https://agentskills.io)
+- [Skill creation quickstart](https://agentskills.io/skill-creation/quickstart)
 
 # About This Repository
 
-This repository contains agent skills for [Katalon](https://katalon.com) products. These skills help Claude understand Katalon's project structures, APIs, and testing patterns so it can assist you more effectively when building and maintaining test automation.
+This repository contains agent skills for [Katalon](https://katalon.com) products. These skills help coding agents understand Katalon's project structures, APIs, and testing patterns so they can assist you more effectively when building and maintaining test automation.
 
 Current skills include:
 - **[katalon-studio](./skills/katalon-studio)** — Test automation development in Katalon Studio: creating test cases, test objects, custom keywords, test suites, and more
@@ -23,7 +23,7 @@ We welcome skill contributions from the Katalon community. If you've built a ski
 
 ## Disclaimer
 
-**These skills are provided for demonstration and educational purposes.** While some of these capabilities may be available in Claude, the implementations and behaviors you receive from Claude may differ from what is shown in these skills. Always test skills thoroughly in your own environment before relying on them for critical tasks.
+**These skills are provided for demonstration and educational purposes.** The implementations and behaviors you receive from your coding agent may differ from what is shown in these skills. Always test skills thoroughly in your own environment before relying on them for critical tasks.
 
 # Skill Sets
 - [./skills](./skills): Skills for Katalon products and testing workflows
@@ -32,7 +32,8 @@ We welcome skill contributions from the Katalon community. If you've built a ski
 # Installation
 
 ## Claude Code
-Register this repository as a Claude Code plugin marketplace:
+
+Register this repository as a plugin marketplace:
 ```
 /plugin marketplace add katalon-studio-samples/skills
 ```
@@ -44,13 +45,70 @@ Then, to install a skill:
 
 After installing, use the skill by referencing it in your prompt. For example: "Use the Katalon Studio skill to create a new test case for the login flow."
 
-## Claude.ai
+## GitHub Copilot CLI
 
-To upload custom skills from this repository, follow the instructions in [Using skills in Claude](https://support.claude.com/en/articles/12512180-using-skills-in-claude#h_a4222fa77b).
+Copilot CLI reads the same `.claude-plugin/marketplace.json` used by Claude Code.
 
-## Claude API
+**1. Register the marketplace:**
 
-You can upload custom skills via the Claude API. See the [Skills API Quickstart](https://docs.claude.com/en/api/skills-guide#creating-a-skill) for more.
+From the terminal:
+```
+copilot plugin marketplace add katalon-studio-samples/skills
+```
+
+Or from an interactive Copilot CLI session:
+```
+> /plugin marketplace add katalon-studio-samples/skills
+```
+
+**2. Browse available plugins:**
+```
+> /plugin marketplace browse katalon-agent-skills
+```
+
+**3. Install the skill:**
+```
+> /plugin install katalon-studio@katalon-agent-skills
+```
+
+You can verify the marketplace was added with:
+```
+> /plugin marketplace list
+```
+
+**Alternative: manual install.** You can also place skills directly in your project by copying a skill folder into `.github/skills/` or `.agents/skills/`:
+```
+cp -r skills/katalon-studio .github/skills/katalon-studio
+```
+
+For more details, see [Finding and installing plugins](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing) in the GitHub docs.
+
+## OpenCode
+
+OpenCode natively supports the [agent skills specification](https://agentskills.io). Copy a skill folder into any of these discovery locations:
+
+**Project-level** (committed to your repo):
+```
+.opencode/skills/katalon-studio/SKILL.md
+.agents/skills/katalon-studio/SKILL.md
+.claude/skills/katalon-studio/SKILL.md
+```
+
+**Global** (available across all projects):
+```
+~/.config/opencode/skills/katalon-studio/SKILL.md
+```
+
+For example:
+```
+cp -r skills/katalon-studio .opencode/skills/katalon-studio
+```
+
+OpenCode does not support a plugin marketplace. Skills must be copied into one of the discovery directories above.
+
+## Other Agents
+
+Any coding agent that supports the [agent skills specification](https://agentskills.io) can use the skills in this repository. Copy the skill folder into the agent's skill discovery directory — typically `.agents/skills/` in your project root.
 
 # Creating a Skill
 
@@ -64,7 +122,7 @@ description: A clear description of what this skill does and when to use it
 
 # My Skill Name
 
-[Add your instructions here that Claude will follow when this skill is active]
+[Add your instructions here that the agent will follow when this skill is active]
 
 ## Examples
 - Example usage 1
@@ -79,11 +137,11 @@ The frontmatter requires two fields:
 - `name` — A unique identifier for your skill (lowercase, hyphens for spaces)
 - `description` — A complete description of what the skill does and when to use it
 
-The markdown body contains the instructions, examples, and guidelines that Claude will follow. For more details, see [How to create custom skills](https://support.claude.com/en/articles/12512198-creating-custom-skills).
+The markdown body contains the instructions, examples, and guidelines that agents will follow. For more details, see the [skill creation quickstart](https://agentskills.io/skill-creation/quickstart).
 
 # Partner Skills
 
-Skills are a great way to teach Claude how to work with specific tools and platforms in the testing ecosystem. As we see great skills from partners, we'll highlight them here.
+Skills are a great way to teach coding agents how to work with specific tools and platforms in the testing ecosystem. As we see great skills from partners, we'll highlight them here.
 
 <!-- Add partner skills as they become available -->
 <!-- - **Partner Name** - [Skill Description](link) -->
