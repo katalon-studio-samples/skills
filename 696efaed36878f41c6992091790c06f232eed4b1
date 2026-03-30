@@ -1,0 +1,24 @@
+README.md
+  316851fc3535cebb 3,5,9,13,26,35-36,48-82,84-105,107,109,111,125,140,144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.20",
+  "base_commit_sha": "696efaed36878f41c6992091790c06f232eed4b1",
+  "prompts": {
+    "316851fc3535cebb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bf8a859-9d40-4fcf-8fe2-6b6b0c5edd3b",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Coty Rosenblath <coty@katalon.com>",
+      "messages": [],
+      "total_additions": 76,
+      "total_deletions": 18,
+      "accepted_lines": 72,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/3c6f52597a0ec8cb7118c7f7f6ed527d1f8e4a069f3d8f25016ca8c915574e64"
+    }
+  }
+}
