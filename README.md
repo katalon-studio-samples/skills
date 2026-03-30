@@ -58,22 +58,22 @@ copilot plugin marketplace add katalon-studio-samples/skills
 
 Or from an interactive Copilot CLI session:
 ```
-> /plugin marketplace add katalon-studio-samples/skills
+/plugin marketplace add katalon-studio-samples/skills
 ```
 
 **2. Browse available plugins:**
 ```
-> /plugin marketplace browse katalon-agent-skills
+/plugin marketplace browse katalon-agent-skills
 ```
 
 **3. Install the skill:**
 ```
-> /plugin install katalon-studio@katalon-agent-skills
+/plugin install katalon-studio@katalon-agent-skills
 ```
 
 You can verify the marketplace was added with:
 ```
-> /plugin marketplace list
+/plugin marketplace list
 ```
 
 **Alternative: manual install.** You can also place skills directly in your project by copying a skill folder into `.github/skills/` or `.agents/skills/`:
