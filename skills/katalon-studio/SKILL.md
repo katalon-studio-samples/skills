@@ -24,53 +24,126 @@ Use this skill when the user requests:
 - Converting manual test cases to automated Katalon tests
 - Optimizing test execution or improving test reliability
 
+## MCP Tools vs. Direct File Editing
+
+When the Katalon Studio MCP server is connected, prefer its tools for creating and updating project components (`createTestCase`, `updateTestCase`, `createWebTestObject`, `updateWebTestObject`, `createTestSuite`, `updateTestSuite`, etc.). MCP tools handle XML structure, GUIDs, and validation automatically.
+
+When the MCP server is unavailable (e.g., Katalon Studio not running, or using a CLI-only workflow), create and edit the XML files directly using the templates in this document. Generate a UUID v4 for any GUID fields (`testCaseGuid`, `elementGuidId`, `testSuiteGuid`, variable `id`).
+
 ## Core Capabilities
 
 ### 1. Project Creation and Setup
 
-Use `scripts/create_project.py` to generate a complete Katalon Studio project structure:
+To create a new Katalon Studio project, set up the directory structure, project file, and default profile.
+
+**Directory structure** — create all required directories:
 
 ```bash
-python3 scripts/create_project.py <project-name> [base-path]
+mkdir -p <project-name>/{Checkpoints,"Data Files",Drivers,Include/{config,scripts/groovy,features},Keywords,Libs,"Object Repository",Plugins,Profiles,Reports,Scripts,settings/{internal,external},"Test Cases","Test Listeners","Test Suites",.cache,bin}
 ```
 
-**What it creates**:
-- Complete directory structure (Test Cases, Object Repository, Keywords, etc.)
-- Project `.prj` configuration file with UUID
-- Default execution profile with GlobalVariableEntities
-- Standard `.gitignore` for Katalon projects
-- Configuration files (console.properties, log.properties)
+**Project file** (`<project-name>.prj`) — XML with a unique UUID:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Project>
+   <description></description>
+   <name>MyProject</name>
+   <tag></tag>
+   <UUID><!-- generate UUID v4 --></UUID>
+   <freeLicense>false</freeLicense>
+   <migratedVersion>5.9.0</migratedVersion>
+   <pageLoadTimeout>0</pageLoadTimeout>
+   <projectFileLocation>/path/to/MyProject/MyProject.prj</projectFileLocation>
+   <sourceContent>
+      <sourceFolderList>
+         <sourceFolderConfiguration>
+            <url>Include/scripts/groovy</url>
+         </sourceFolderConfiguration>
+      </sourceFolderList>
+      <systemFolderList>
+         <systemFolderConfiguration>
+            <url>Include/scripts/groovy</url>
+         </systemFolderConfiguration>
+         <systemFolderConfiguration>
+            <url>Include/features</url>
+         </systemFolderConfiguration>
+         <systemFolderConfiguration>
+            <url>Include/config</url>
+         </systemFolderConfiguration>
+      </systemFolderList>
+   </sourceContent>
+   <timeStampInProperties>true</timeStampInProperties>
+   <type>WEBUI</type>
+</Project>
+```
+
+**Default profile** (`Profiles/default.glbl`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description></description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+</GlobalVariableEntities>
+```
+
+**Additional files to create**:
+- Copy `assets/.gitignore` to the project root
+- Copy `assets/settings/internal/com.kms.katalon.execution.properties` to `settings/internal/`
+- Create `console.properties` with `katalon.execute.console=true`
+- Create `Include/config/log.properties` with log4j configuration
 
 **When to use**: User requests "create a new Katalon project" or "set up Katalon Studio project"
 
-**After creation**: Guide the user to open the project in Katalon Studio, or continue adding test cases and objects programmatically.
+**After creation**: Guide the user to open the project in Katalon Studio, or continue adding test cases and objects.
 
 ### 2. Test Case Development
 
 #### Creating Test Cases
 
-Use `scripts/create_test_case.py` to generate test case XML files:
+Each test case is a `.tc` XML file with a unique GUID. Create the file directly in the `Test Cases/` directory.
 
-```bash
-python3 scripts/create_test_case.py "Test Case Name" "Test Cases/path/to/TestCase.tc"
+**Basic test case** (no variables):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Test user login functionality</description>
+   <name>Login Test</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid><!-- generate UUID v4 --></testCaseGuid>
+</TestCaseEntity>
 ```
 
-For test cases with variables, use the Python API directly in code:
+**Test case with variables** (for data-driven testing or global variable binding):
 
-```python
-from scripts.create_test_case import create_test_case
-
-variables = [
-    {"name": "username", "defaultValue": "GlobalVariable.username", "description": "User login name"},
-    {"name": "password", "defaultValue": "GlobalVariable.password", "description": "User password", "masked": True}
-]
-
-create_test_case(
-    "Login Test",
-    "Test Cases/Authentication/Login Test.tc",
-    variables=variables,
-    description="Test user login functionality"
-)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Test user login functionality</description>
+   <name>Login Test</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid><!-- generate UUID v4 --></testCaseGuid>
+   <variable>
+      <defaultValue>GlobalVariable.username</defaultValue>
+      <description>User login name</description>
+      <id><!-- generate UUID v4 --></id>
+      <masked>false</masked>
+      <name>username</name>
+   </variable>
+   <variable>
+      <defaultValue>GlobalVariable.password</defaultValue>
+      <description>User password</description>
+      <id><!-- generate UUID v4 --></id>
+      <masked>true</masked>
+      <name>password</name>
+   </variable>
+</TestCaseEntity>
 ```
 
 **Test Case Structure**:
@@ -83,7 +156,7 @@ create_test_case(
 - **Manual mode**: Test case contains only XML structure; test steps are added via Katalon Studio GUI
 - **Script mode**: Test case includes a corresponding `.groovy` file with programmatic test logic
 
-When creating test cases programmatically, generate the XML structure first. Users can then either:
+When creating test cases, generate the XML structure first. Users can then either:
 1. Add test steps in Katalon Studio's Manual view (record and playback)
 2. Switch to Script view and write Groovy code using Katalon's built-in keywords
 
@@ -120,10 +193,66 @@ Load `references/katalon-api.md` when writing test scripts to access the complet
 
 #### Creating Web Elements
 
-Use `scripts/create_web_element.py` to generate Object Repository items:
+Web elements are `.rs` XML files in the `Object Repository/` directory. Each element stores locator strategies for finding UI components during test execution.
 
-```bash
-python3 scripts/create_web_element.py "elementName" "Object Repository/path/to/element.rs" "XPATH" "//button[@id='submit']"
+**Basic web element** (single selector):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description>Login button</description>
+   <name>btnLogin</name>
+   <tag></tag>
+   <elementGuidId><!-- generate UUID v4 --></elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//button[@id='login']</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>false</useRalativeImagePath>
+</WebElementEntity>
+```
+
+**Web element with properties** (id, css, name, tag attributes):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description>Username input field</description>
+   <name>inputUsername</name>
+   <tag></tag>
+   <elementGuidId><!-- generate UUID v4 --></elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//input[@name='username']</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>input[name='username']</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>false</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>name</name>
+      <type>Main</type>
+      <value>username</value>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>input</value>
+   </webElementProperties>
+</WebElementEntity>
 ```
 
 **Naming Conventions**:
@@ -290,28 +419,9 @@ Smart locators are complemented by a **smart wait** system (`smart-wait.js`, coo
 
 ##### Creating Test Objects with Smart Locators
 
-Use `scripts/create_web_element.py` with the `smart_locator` parameter:
+To add a smart locator to a web element, create or edit the `.rs` file to include `<smartLocatorEnabled>true</smartLocatorEnabled>` and a `<smartLocatorCollection>` block alongside the traditional `selectorCollection`. See the XML example above for the complete format.
 
-```python
-from scripts.create_web_element import create_web_element
-
-create_web_element(
-    "btnLogin",
-    "Object Repository/Pages/Login/btnLogin.rs",
-    selector_method="XPATH",
-    selector_value="//button[@id='login']",
-    smart_locator='internal:role(button, name="Login"i)',
-    description="Login button"
-)
-```
-
-Or via command line with `--smart-locator`:
-
-```bash
-python3 scripts/create_web_element.py "btnLogin" \
-  "Object Repository/Pages/Login/btnLogin.rs" "XPATH" "//button[@id='login']" \
-  --smart-locator 'internal:role(button, name="Login"i)'
-```
+The traditional selectors (`selectorCollection`) are preserved as fallbacks — the smart locator is an additional layer, not a replacement.
 
 ### 4. Custom Keywords Development
 
@@ -423,10 +533,36 @@ See `assets/example_custom_keyword.groovy` for a template.
 
 ### 5. Test Suite Configuration
 
-Use `scripts/create_test_suite.py` to generate test suite files:
+Test suites are `.ts` XML files in the `Test Suites/` directory that group and execute multiple test cases.
 
-```bash
-python3 scripts/create_test_suite.py "Suite Name" "Test Suites/SuiteName.ts" "Test Cases/TC1" "Test Cases/TC2"
+**Basic test suite**:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<TestSuiteEntity>
+   <description>Authentication test suite</description>
+   <name>Login Suite</name>
+   <tag></tag>
+   <isRerun>false</isRerun>
+   <mailRecipient></mailRecipient>
+   <numberOfRerun>0</numberOfRerun>
+   <pageLoadTimeout>30</pageLoadTimeout>
+   <pageLoadTimeoutDefault>true</pageLoadTimeoutDefault>
+   <rerunFailedTestCasesOnly>false</rerunFailedTestCasesOnly>
+   <testSuiteGuid><!-- generate UUID v4 --></testSuiteGuid>
+   <testCaseLink>
+      <guid><!-- generate UUID v4 --></guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/Authentication/Login Test</testCaseId>
+   </testCaseLink>
+   <testCaseLink>
+      <guid><!-- generate UUID v4 --></guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/Authentication/Logout Test</testCaseId>
+   </testCaseLink>
+</TestSuiteEntity>
 ```
 
 **Test Suite Features**:
@@ -437,7 +573,7 @@ python3 scripts/create_test_suite.py "Suite Name" "Test Suites/SuiteName.ts" "Te
 
 **Data-Driven Test Suites**:
 
-To create a data-driven test suite that runs test cases with different data sets, the test suite XML needs `testDataLink` sections. While the script creates basic suites, more complex data binding should be done in Katalon Studio GUI or by editing the XML directly:
+To create a data-driven test suite that runs test cases with different data sets, add `testDataLink` and `variableLink` sections inside `testCaseLink`:
 
 ```xml
 <testCaseLink>
@@ -461,24 +597,38 @@ To create a data-driven test suite that runs test cases with different data sets
 
 ### 6. Execution Profiles and Global Variables
 
-Use `scripts/create_profile.py` to generate profiles with global variables:
+Execution profiles are `.glbl` XML files in the `Profiles/` directory that define environment-specific global variables.
 
-```python
-from scripts.create_profile import create_profile
+**Profile with global variables**:
 
-variables = [
-    {"name": "baseUrl", "initValue": "'https://staging.example.com'", "description": "Application base URL"},
-    {"name": "username", "initValue": "'testuser'", "description": "Test username"},
-    {"name": "password", "initValue": "'testpass123'", "description": "Test password"},
-    {"name": "timeout", "initValue": "10", "description": "Default timeout in seconds"},
-]
-
-create_profile(
-    "staging",
-    "Profiles/staging.glbl",
-    variables=variables,
-    description="Staging environment configuration"
-)
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description>Staging environment configuration</description>
+   <name>staging</name>
+   <tag></tag>
+   <defaultProfile>false</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Application base URL</description>
+      <initValue>'https://staging.example.com'</initValue>
+      <name>baseUrl</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Test username</description>
+      <initValue>'testuser'</initValue>
+      <name>username</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Test password</description>
+      <initValue>'testpass123'</initValue>
+      <name>password</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Default timeout in seconds</description>
+      <initValue>10</initValue>
+      <name>timeout</name>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>
 ```
 
 **Profile Strategy**:
@@ -657,24 +807,9 @@ stage('Run Katalon Tests') {
 User request: "Create a login test for my web application"
 
 **Steps**:
-1. Create project if needed: `python3 scripts/create_project.py "MyApp"`
-2. Create web elements for login page:
-   ```bash
-   python3 scripts/create_web_element.py "inputUsername" \
-     "Object Repository/Pages/Login/inputUsername.rs" "XPATH" "//input[@name='username']"
-   python3 scripts/create_web_element.py "inputPassword" \
-     "Object Repository/Pages/Login/inputPassword.rs" "XPATH" "//input[@name='password']"
-   python3 scripts/create_web_element.py "btnLogin" \
-     "Object Repository/Pages/Login/btnLogin.rs" "XPATH" "//button[@type='submit']"
-   ```
-3. Create test case with variables:
-   ```python
-   variables = [
-       {"name": "username", "defaultValue": "GlobalVariable.username"},
-       {"name": "password", "defaultValue": "GlobalVariable.password"}
-   ]
-   create_test_case("Login Test", "Test Cases/Authentication/Login Test.tc", variables=variables)
-   ```
+1. Create project if needed (see Section 1 for directory structure and `.prj` template)
+2. Create web element `.rs` files in `Object Repository/Pages/Login/` for each element (inputUsername, inputPassword, btnLogin) using the XML template from Section 3
+3. Create a test case `.tc` file in `Test Cases/Authentication/` with `username` and `password` variables using the XML template from Section 2
 4. Create a custom keyword class in `Keywords/authentication/LoginKeywords.groovy` with login/logout methods
 5. Write test script using CustomKeywords syntax:
    ```groovy
@@ -731,13 +866,6 @@ User request: "I need to test login with multiple users"
 ## Resources
 
 This skill includes:
-
-### scripts/
-- `create_project.py` - Initialize complete Katalon project structure
-- `create_test_case.py` - Generate test case XML files
-- `create_web_element.py` - Generate Object Repository XML files
-- `create_test_suite.py` - Generate test suite XML files
-- `create_profile.py` - Generate execution profile with global variables
 
 ### references/
 - `katalon-api.md` - Complete reference for Katalon's built-in keywords (WebUI, Mobile, API)
