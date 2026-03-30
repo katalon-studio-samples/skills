@@ -3,21 +3,29 @@
 Create a new Katalon Studio project with complete directory structure and configuration files.
 """
 
-import os
 import sys
 import uuid
 from pathlib import Path
-from datetime import datetime
+from xml.sax.saxutils import escape as xml_escape
 
 
-def create_project(project_name, project_path="."):
+def create_project(project_name: str, project_path: str = ".") -> Path:
     """
     Create a new Katalon Studio project structure.
 
     Args:
         project_name: Name of the project
         project_path: Base path where project will be created
+
+    Returns:
+        Path to the created project directory.
+
+    Raises:
+        ValueError: If project_name is empty.
     """
+    if not project_name or not project_name.strip():
+        raise ValueError("project_name must not be empty")
+
     base_path = Path(project_path) / project_name
 
     # Create directory structure
@@ -49,16 +57,17 @@ def create_project(project_name, project_path="."):
 
     # Create .prj file
     project_uuid = str(uuid.uuid4())
+    safe_name = xml_escape(project_name)
     prj_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Project>
    <description></description>
-   <name>{project_name}</name>
+   <name>{safe_name}</name>
    <tag></tag>
    <UUID>{project_uuid}</UUID>
    <freeLicense>false</freeLicense>
    <migratedVersion>5.9.0</migratedVersion>
    <pageLoadTimeout>0</pageLoadTimeout>
-   <projectFileLocation>{base_path.absolute()}/{project_name}.prj</projectFileLocation>
+   <projectFileLocation>{xml_escape(str(base_path.absolute()))}/{safe_name}.prj</projectFileLocation>
    <sourceContent>
       <sourceFolderList>
          <sourceFolderConfiguration>

@@ -3,13 +3,19 @@
 Create a new Katalon Studio test case XML file.
 """
 
-import os
 import sys
 import uuid
 from pathlib import Path
+from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
 
-def create_test_case(test_case_name, test_case_path, variables=None, description=""):
+def create_test_case(
+    test_case_name: str,
+    test_case_path: str,
+    variables: list[dict[str, Any]] | None = None,
+    description: str = "",
+) -> Path:
     """
     Create a new test case XML file.
 
@@ -18,7 +24,18 @@ def create_test_case(test_case_name, test_case_path, variables=None, description
         test_case_path: Path relative to "Test Cases" folder (e.g., "Login Tests")
         variables: List of dicts with keys: name, defaultValue, description, masked
         description: Test case description
+
+    Returns:
+        Path to the created test case file.
+
+    Raises:
+        ValueError: If test_case_name or test_case_path is empty.
     """
+    if not test_case_name or not test_case_name.strip():
+        raise ValueError("test_case_name must not be empty")
+    if not test_case_path or not test_case_path.strip():
+        raise ValueError("test_case_path must not be empty")
+
     if variables is None:
         variables = []
 
@@ -28,9 +45,9 @@ def create_test_case(test_case_name, test_case_path, variables=None, description
     variables_xml = ""
     for var in variables:
         var_id = str(uuid.uuid4())
-        var_name = var.get("name", "")
-        var_default = var.get("defaultValue", "")
-        var_desc = var.get("description", "")
+        var_name = xml_escape(str(var.get("name", "")))
+        var_default = xml_escape(str(var.get("defaultValue", "")))
+        var_desc = xml_escape(str(var.get("description", "")))
         var_masked = str(var.get("masked", False)).lower()
 
         variables_xml += f"""   <variable>
@@ -42,10 +59,12 @@ def create_test_case(test_case_name, test_case_path, variables=None, description
    </variable>
 """
 
+    safe_name = xml_escape(test_case_name)
+    safe_desc = xml_escape(description)
     tc_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>{description}</description>
-   <name>{test_case_name}</name>
+   <description>{safe_desc}</description>
+   <name>{safe_name}</name>
    <tag></tag>
    <comment></comment>
    <testCaseGuid>{test_case_guid}</testCaseGuid>
