@@ -3,16 +3,25 @@
 Create a new Katalon Studio web element (Object Repository) file.
 """
 
-import os
-import sys
 import uuid
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
+
+VALID_SELECTOR_METHODS = {"XPATH", "CSS", "ID", "NAME", "TAG_NAME", "CLASS_NAME", "LINK_TEXT", "PARTIAL_LINK_TEXT"}
 
 
-def create_web_element(element_name, element_path, selector_method="XPATH",
-                      selector_value="", element_id="", element_css="",
-                      element_name_attr="", element_tag="", description="",
-                      smart_locator=""):
+def create_web_element(
+    element_name: str,
+    element_path: str,
+    selector_method: str = "XPATH",
+    selector_value: str = "",
+    element_id: str = "",
+    element_css: str = "",
+    element_name_attr: str = "",
+    element_tag: str = "",
+    description: str = "",
+    smart_locator: str = "",
+) -> Path:
     """
     Create a new web element XML file for the Object Repository.
 
@@ -33,7 +42,23 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
             - 'internal:role(button, name="Login"i)'
             - 'internal:text("Submit"i)'
             - 'internal:attr([data-testid="login-btn"])'
+
+    Returns:
+        Path to the created web element file.
+
+    Raises:
+        ValueError: If element_name or element_path is empty, or selector_method is invalid.
     """
+    if not element_name or not element_name.strip():
+        raise ValueError("element_name must not be empty")
+    if not element_path or not element_path.strip():
+        raise ValueError("element_path must not be empty")
+    if selector_method and selector_method not in VALID_SELECTOR_METHODS:
+        raise ValueError(
+            f"Invalid selector_method '{selector_method}'. "
+            f"Must be one of: {', '.join(sorted(VALID_SELECTOR_METHODS))}"
+        )
+
     element_guid = str(uuid.uuid4())
 
     # Build selector collection
@@ -41,8 +66,8 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
 
     if selector_method and selector_value:
         selector_entries.append(f"""      <entry>
-         <key>{selector_method}</key>
-         <value>{selector_value}</value>
+         <key>{xml_escape(selector_method)}</key>
+         <value>{xml_escape(selector_value)}</value>
       </entry>""")
 
     selector_collection = "\n".join(selector_entries)
@@ -56,7 +81,7 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
       <matchCondition>equals</matchCondition>
       <name>id</name>
       <type>Main</type>
-      <value>{element_id}</value>
+      <value>{xml_escape(element_id)}</value>
    </webElementProperties>""")
 
     if element_css:
@@ -65,7 +90,7 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
       <matchCondition>equals</matchCondition>
       <name>css</name>
       <type>Main</type>
-      <value>{element_css}</value>
+      <value>{xml_escape(element_css)}</value>
    </webElementProperties>""")
 
     if element_name_attr:
@@ -74,7 +99,7 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
       <matchCondition>equals</matchCondition>
       <name>name</name>
       <type>Main</type>
-      <value>{element_name_attr}</value>
+      <value>{xml_escape(element_name_attr)}</value>
    </webElementProperties>""")
 
     if element_tag:
@@ -83,7 +108,7 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
       <matchCondition>equals</matchCondition>
       <name>tag</name>
       <type>Main</type>
-      <value>{element_tag}</value>
+      <value>{xml_escape(element_tag)}</value>
    </webElementProperties>""")
 
     properties_xml = "\n".join(properties)
@@ -95,16 +120,18 @@ def create_web_element(element_name, element_path, selector_method="XPATH",
    <smartLocatorCollection>
       <entry>
          <key>SMART_LOCATOR</key>
-         <value>{smart_locator}</value>
+         <value>{xml_escape(smart_locator)}</value>
       </entry>
    </smartLocatorCollection>"""
     else:
         smart_locator_xml = "   <smartLocatorEnabled>false</smartLocatorEnabled>"
 
+    safe_name = xml_escape(element_name)
+    safe_desc = xml_escape(description)
     element_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <WebElementEntity>
-   <description>{description}</description>
-   <name>{element_name}</name>
+   <description>{safe_desc}</description>
+   <name>{safe_name}</name>
    <tag></tag>
    <elementGuidId>{element_guid}</elementGuidId>
    <selectorCollection>
