@@ -1,0 +1,26 @@
+skills/katalon-studio/references/project-structure.md
+  5cd08ac35c415dd2 61,64-67,75-84
+skills/katalon-studio/SKILL.md
+  5cd08ac35c415dd2 33-48,611-660,717,740,753,762,801
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.22",
+  "base_commit_sha": "339e203c71d067f186a29bcf5af41537e4a9a0eb",
+  "prompts": {
+    "5cd08ac35c415dd2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a53043b-089b-46dc-a7e4-7d3caedc26ed",
+        "model": "claude-opus-4-6"
+      },
+      "human_author": "Coty Rosenblath <coty@katalon.com>",
+      "messages": [],
+      "total_additions": 87,
+      "total_deletions": 7,
+      "accepted_lines": 87,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/002b9a7ab80e978309c422c7efc1ff1e67723202704210eb0804e905ce24f060"
+    }
+  }
+}
