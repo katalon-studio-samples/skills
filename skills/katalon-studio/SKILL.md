@@ -30,6 +30,22 @@ When the Katalon Studio MCP server is connected, prefer its tools for creating a
 
 When the MCP server is unavailable (e.g., Katalon Studio not running, or using a CLI-only workflow), create and edit the XML files directly using the templates in this document. Generate a UUID v4 for any GUID fields (`testCaseGuid`, `elementGuidId`, `testSuiteGuid`, variable `id`).
 
+## File Extension Rule
+
+**Only use file extensions documented in this skill.** Do not infer extensions from naming patterns or general knowledge. When in doubt, check an existing project file before creating a new one. The complete list of Katalon file extensions:
+
+| Extension | Used by |
+|-----------|---------|
+| `.tc` | Test cases |
+| `.rs` | Test objects (Object Repository) |
+| `.ts` | Test suites AND test suite collections |
+| `.glbl` | Execution profiles |
+| `.groovy` | Scripts, keywords, test listeners |
+| `.prj` | Project file |
+| `.dat` | Internal test data |
+
+Note that test suites and test suite collections share the `.ts` extension — they are distinguished by their root XML element (`<TestSuiteEntity>` vs `<TestSuiteCollectionEntity>`).
+
 ## Core Capabilities
 
 ### 1. Project Creation and Setup
@@ -264,14 +280,11 @@ Web elements are `.rs` XML files in the `Object Repository/` directory. Each ele
 - `drp` or `select` - Dropdowns (drpCountry)
 
 **Selector Methods**:
-- `XPATH` - XPath expression (most flexible, recommended for complex locators)
-- `CSS` - CSS selector (faster than XPath for simple selectors)
-- `ID` - Element ID attribute (fastest, use when available)
-- `NAME` - Element name attribute
-- `TAG_NAME` - HTML tag name
-- `CLASS_NAME` - CSS class name
-- `SMART_LOCATOR` - Semantic locator using Playwright's selector engine (see Smart Locators section)
-
+  - BASIC - Attributes (combines active webElementProperties)
+  - XPATH - XPath expression
+  - CSS - CSS selector
+  - IMAGE - Image-based recognition
+  
 **Organization**: Group objects by page or component:
 - `Object Repository/Pages/Login/` - All Login page elements
 - `Object Repository/Pages/Checkout/` - All Checkout page elements
@@ -595,7 +608,56 @@ To create a data-driven test suite that runs test cases with different data sets
 </testCaseLink>
 ```
 
-### 6. Execution Profiles and Global Variables
+### 6. Test Suite Collection Configuration
+
+Test suite collections also use `.ts` XML files (same extension as regular test suites) in the `Test Suites/` directory. They execute multiple test suites together with configurable browsers, profiles, and parallelism. Their root element is `<TestSuiteCollectionEntity>` (not `<TestSuiteEntity>`).
+
+**Basic test suite collection**:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<TestSuiteCollectionEntity>
+   <description>Cross-browser regression suite</description>
+   <name>Regression Collection</name>
+   <tag></tag>
+   <executionMode>SEQUENTIAL</executionMode>
+   <maxConcurrentInstances>2</maxConcurrentInstances>
+   <testSuiteRunConfiguration>
+      <configuration>
+         <groupName>Web Desktop</groupName>
+         <profileName>default</profileName>
+         <runConfigurationId>Chrome</runConfigurationId>
+      </configuration>
+      <runEnabled>true</runEnabled>
+      <testSuiteEntity>Test Suites/Login Suite</testSuiteEntity>
+   </testSuiteRunConfiguration>
+   <testSuiteRunConfiguration>
+      <configuration>
+         <groupName>Web Desktop</groupName>
+         <profileName>default</profileName>
+         <runConfigurationId>Firefox</runConfigurationId>
+      </configuration>
+      <runEnabled>true</runEnabled>
+      <testSuiteEntity>Test Suites/Login Suite</testSuiteEntity>
+   </testSuiteRunConfiguration>
+</TestSuiteCollectionEntity>
+```
+
+**Key fields**:
+- **`executionMode`**: `SEQUENTIAL` (one at a time) or `PARALLEL` (concurrent execution)
+- **`maxConcurrentInstances`**: Maximum parallel threads when using `PARALLEL` mode
+- **`runConfigurationId`**: Browser or environment identifier — `Chrome`, `Firefox`, `Chrome (headless)`, `Edge Chromium`, `Safari`, etc.
+- **`profileName`**: Execution profile to use (e.g., `default`, `staging`, `prod`)
+- **`groupName`**: Logical grouping for organizing runs (e.g., `Web Desktop`, `Mobile`)
+- **`runEnabled`**: Whether this particular suite-browser combination should run
+- **`testSuiteEntity`**: Path to the test suite (without file extension)
+
+**Common use cases**:
+- Cross-browser testing: Run the same suite in Chrome, Firefox, and Edge
+- Cross-environment testing: Run suites against dev, staging, and prod using different profiles
+- Parallel execution: Speed up regression by running suites concurrently
+
+### 7. Execution Profiles and Global Variables
 
 Execution profiles are `.glbl` XML files in the `Profiles/` directory that define environment-specific global variables.
 
@@ -652,7 +714,7 @@ int timeout = GlobalVariable.timeout
 - Booleans: `true` or `false`
 - Global Variable references: `GlobalVariable.otherVariable`
 
-### 7. Test Data Management
+### 8. Test Data Management
 
 Katalon supports multiple data file formats:
 - **Internal (.dat)**: Katalon's native binary format, created in GUI
@@ -675,7 +737,7 @@ emptyuser,,error
 
 Reference the data file in test suites to enable data-driven testing.
 
-### 8. Project Structure and Organization
+### 9. Project Structure and Organization
 
 Reference `references/project-structure.md` for comprehensive documentation on:
 - Complete directory structure and purpose of each folder
@@ -688,7 +750,7 @@ Reference `references/project-structure.md` for comprehensive documentation on:
 - **Test Cases/**: Test case definitions (`.tc` XML files)
 - **Object Repository/**: Web element definitions (`.rs` XML files)
 - **Keywords/**: Custom keyword classes (`.groovy` files)
-- **Test Suites/**: Test suite configurations (`.ts` XML, `.groovy` scripts)
+- **Test Suites/**: Test suites and test suite collections (`.ts` XML, `.groovy` scripts)
 - **Profiles/**: Execution profiles (`.glbl` XML files)
 - **Data Files/**: Test data files (`.dat`, `.xlsx`, `.csv`, `.json`)
 - **Test Listeners/**: Test execution hooks (`.groovy` files)
@@ -697,7 +759,7 @@ Reference `references/project-structure.md` for comprehensive documentation on:
 
 Load `references/project-structure.md` when users ask about project organization or when troubleshooting file placement issues.
 
-### 9. Troubleshooting and Optimization
+### 10. Troubleshooting and Optimization
 
 #### Common Issues and Solutions
 
@@ -736,7 +798,7 @@ Reference `references/groovy-patterns.md` for patterns including:
 - **Page Object Model**: Organize code for maintainability
 - **Fluent interface pattern**: Chain actions for readable tests
 
-### 10. Integration and CI/CD
+### 11. Integration and CI/CD
 
 #### Katalon TestOps Integration
 

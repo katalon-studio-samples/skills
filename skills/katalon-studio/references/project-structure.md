@@ -58,15 +58,30 @@ Contains custom keyword classes written in Groovy.
 
 ### Test Suites (`Test Suites/`)
 
-Contains test suite definitions as `.ts` XML files and `.groovy` scripts.
+Contains test suite definitions and test suite collection definitions as `.ts` XML files, plus `.groovy` scripts.
 
 **File formats**: `.ts` (XML), `.groovy` (script)
+
+#### Test Suites
+
+**Root element**: `<TestSuiteEntity>`
 **Purpose**: Group and execute multiple test cases together
 **Structure**:
 - Links to multiple test cases
 - Can bind test data to test case variables
 - Supports data-driven testing with iteration
 - Configures execution settings (rerun, timeout, etc.)
+
+#### Test Suite Collections
+
+**Root element**: `<TestSuiteCollectionEntity>`
+**File extension**: `.ts` (same as regular test suites — NOT `.tsc`)
+**Purpose**: Execute multiple test suites together with configurable browsers, profiles, and parallelism
+**Structure**:
+- Links to multiple test suites via `<testSuiteRunConfiguration>` entries
+- Each entry specifies a `runConfigurationId` (browser/environment), `profileName` (execution profile), and `groupName` (for parallel grouping)
+- Controls parallel execution via `<maxConcurrentInstances>`
+- Supports cross-browser and cross-environment execution
 
 **Organization**: Group suites by feature or test type (e.g., `Test Suites/Regression/`, `Test Suites/Smoke/`)
 
